@@ -1,0 +1,21 @@
+{
+  "name": "Calgas Tasks",
+  "short_name": "CalgasTasks",
+  "description": "Internal task manager — create tasks, assign responsible and monitoring people, track progress and points.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f0ea",
+  "theme_color": "#f3f0ea",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/vangaprasannakumar/Stock_Manager/refs/heads/main/logo/LOGO-192x192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/vangaprasannakumar/Stock_Manager/refs/heads/main/logo/LOGO-512x512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
