@@ -137,7 +137,7 @@
   .auth-brand-sub { font-size: 12.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; }
   .auth-card h1 { margin: 0 0 6px; font-size: 21px; text-align: center; }
   .auth-card .lede { margin: 0 0 22px; text-align: center; color: var(--ink-soft); font-size: 13.5px; line-height: 1.5; }
-  .field { margin-bottom: 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
   .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
   .field input, .field select, .field textarea {
     width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -186,6 +186,10 @@
   .nav-link:hover { background: rgba(255,255,255,0.06); color: var(--rail-ink); }
   .nav-link.active { background: var(--copper-soft); color: var(--copper); font-weight: 600; }
   .nav-link svg { flex-shrink: 0; }
+  #navNewTask { color: var(--rail-ink); }
+  #navNewTask svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--copper); color: #fff; box-sizing: border-box; }
+  #navNewTask:hover { background: transparent; }
+  #navNewTask:hover svg { background: var(--copper-deep); }
   .rail-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
   .version { padding: 8px 12px 0; font-size: 10.5px; color: var(--rail-soft); opacity: 0.6; }
 
@@ -340,7 +344,7 @@
   }
   .multiselect-trigger:hover { border-color: var(--copper); }
   .multiselect.open .multiselect-trigger { border-color: var(--copper); }
-  .multiselect-trigger-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .multiselect-trigger-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .multiselect-trigger-text.placeholder { color: var(--ink-faint); }
   .multiselect-chevron { flex-shrink: 0; color: var(--ink-faint); transition: transform 0.15s var(--ease); }
   .multiselect.open .multiselect-chevron { transform: rotate(180deg); }
@@ -399,9 +403,7 @@
     .rail-brand, .rail-footer { display: none; }
     .nav-link { flex-direction: column; gap: 3px; padding: 7px 8px; font-size: 10px; flex: 1; text-align: center; }
     .nav-link .label { display: block !important; }
-    #navNewTask { color: var(--rail-ink); }
-    #navNewTask svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--copper); color: #fff; box-sizing: border-box; }
-    #navNewTask:hover svg { background: var(--copper-deep); }
+    #navNewTask svg { width: 30px; height: 30px; padding: 6px; }
     .main { padding-bottom: 74px; }
     .hidden-desktop { display: flex; }
 
@@ -963,6 +965,7 @@ document.getElementById('loginForm').addEventListener('submit', async function (
     state.session = boot.session; saveSession(boot.session); state.users = boot.users;
     setSplashProgress(88, 'Loading workspace…');
     renderApp();
+    btn.disabled = false; btn.textContent = 'Sign in';
   } catch (err) {
     errEl.textContent = err.message;
     btn.disabled = false; btn.textContent = 'Sign in';
@@ -1032,6 +1035,7 @@ document.getElementById('mustChangePasswordForm').addEventListener('submit', asy
     saveSession(state.session);
     showToast('Password set. Welcome in.', 'ok');
     renderApp();
+    btn.disabled = false; btn.textContent = 'Set new password';
   } catch (err) {
     errEl.textContent = err.message;
     btn.disabled = false; btn.textContent = 'Set new password';
@@ -1052,6 +1056,8 @@ document.getElementById('logoutBtn').addEventListener('click', async function ()
   // as the boot()-time transition, just running in reverse.
   showScreen('loginScreen');
   document.getElementById('loginForm').reset();
+  const loginBtn = document.getElementById('loginSubmit');
+  loginBtn.disabled = false; loginBtn.textContent = 'Sign in';
   await hideInitialLoader('See you soon');
   showToast('Signed out.', 'ok');
 });
