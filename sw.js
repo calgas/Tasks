@@ -1,66 +1,110 @@
-// Service worker — app-shell caching, with a hard guarantee that ticket
-// data itself is never served stale.
-//
-// Strategy:
-//  - Anything hitting the Apps Script backend (script.google.com /
-//    script.googleusercontent.com), and any non-GET request, is ALWAYS
-//    fetched from the network and never cached — ticket data must never
-//    come from a cache.
-//  - Everything else — the app shell (index.html, manifest.json) and the
-//    static libraries it loads — is cached so a repeat visit is instant.
-//    Cache-first, with a background refetch to keep the cache warm.
-//
-// Bump CACHE_VERSION whenever index.html / manifest.json / this file
-// changes, so an already-installed client picks up the new shell instead
-// of being stuck on an old cached one. Keep this in step with APP_VERSION
-// in index.html.
-const CACHE_VERSION = 'calgastasks-shell-v13';
-const APP_SHELL = ['./index.html', './manifest.json'];
+// Calgas Tasks service worker (3.0).
+// The app shell is cached so the app opens offline and at once; task photos
+// from Google's image servers are kept as they are seen (cache-first, newest
+// 400). Requests to the server are never cached.
+const CACHE_PREFIX = 'calgastasks-shell-';
+const CACHE_VERSION = CACHE_PREFIX + 'v14';
+const MEDIA_CACHE = 'calgastasks-media-v1';
+const SHELL = ['./', './index.html', './manifest.json'];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => {}) // don't block install if a shell asset is briefly unreachable
-  );
-  self.skipWaiting(); // don't wait for every open tab to close before a
-                       // newly deployed version of this file takes over
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION)
+    .map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n !== CACHE_VERSION).map((n) => caches.delete(n))))
-      .then(() => self.clients.claim()) // take control of already-open tabs
-  );
-});
-
-function isBackendRequest(url) {
-  return url.hostname === 'script.google.com' || url.hostname === 'script.googleusercontent.com';
+async function trimMedia() {
+  const c = await caches.open(MEDIA_CACHE);
+  const keys = await c.keys();
+  if (keys.length > 400) await Promise.all(keys.slice(0, keys.length - 400).map(k => c.delete(k)));
 }
 
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-
-  // Live ticket data — always network, never cached or served from cache.
-  if (isBackendRequest(url) || e.request.method !== 'GET') {
-    e.respondWith(fetch(e.request));
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.hostname === 'lh3.googleusercontent.com' || (url.hostname === 'drive.google.com' && url.pathname === '/thumbnail')) {
+    e.respondWith(caches.open(MEDIA_CACHE).then(async c => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') { c.put(req, res.clone()); trimMedia(); }
+      return res;
+    }));
     return;
   }
+  if (url.origin === location.origin) {
+    // Network first for the page (so a new version arrives), cache as fallback.
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) caches.open(CACHE_VERSION).then(c => c.put(req, res.clone()));
+      return res;
+    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+  }
+});
 
-  // App shell & static assets — cache-first, refresh in the background so
-  // the next visit has the latest version too.
-  e.respondWith(
-    caches.open(CACHE_VERSION).then((cache) =>
-      cache.match(e.request).then((cached) => {
-        const network = fetch(e.request)
-          .then((resp) => {
-            if (resp && resp.ok) cache.put(e.request, resp.clone());
-            return resp;
-          })
-          .catch(() => cached); // offline with nothing fresh — fall back to cache if we have it
-        return cached || network;
-      })
-    )
-  );
+// ---- Notifications ----
+// The server sends an empty push (nothing to decrypt); this worker then asks
+// the server (whose address the page keeps in PUSH_CACHE) for the newest
+// unread notification, naming this device by its push address, and shows it.
+// If that fails, a plain line shows instead. Open pages are told, so their
+// bell catches up.
+const PUSH_CACHE = 'calgas-tasks-push';
+const ICON = 'https://calgas.github.io/Stock-Management/logo/icon-192.png';
+
+async function latestNotification() {
+  const cache = await caches.open(PUSH_CACHE);
+  const saved = await cache.match(new URL('__push_session', self.registration.scope).href);
+  if (!saved) return null;
+  const cfg = await saved.json();
+  const sub = await self.registration.pushManager.getSubscription();
+  if (!cfg || !cfg.url || !sub) return null;
+  const res = await fetch(cfg.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'pushPeek', params: { endpoint: sub.endpoint } })
+  });
+  const json = await res.json();
+  return json && json.ok ? json : null;
+}
+
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let title = 'Calgas Tasks', options = { body: 'Something on your tasks needs a look. Open the app to see it.', icon: ICON, badge: ICON, tag: 'tasks-notification', data: {} };
+    try {
+      const d = await latestNotification();
+      const n = d && d.items && d.items[0];
+      if (n) {
+        title = n.Title;
+        options = {
+          body: n.Body + (d.unread > 1 ? '\n(' + (d.unread - 1) + ' more unread)' : ''),
+          icon: ICON, badge: ICON, tag: n.ID, timestamp: Number(n.Created_At) || Date.now(),
+          data: { link: n.Link || '', id: n.ID }
+        };
+        if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(d.unread).catch(() => {});
+      }
+    } catch (err) { /* show the plain line */ }
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    open.filter((c) => c.url.indexOf(self.registration.scope) === 0).forEach((c) => c.postMessage({ type: 'notif' }));
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const data = e.notification.data || {};
+  e.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const here = open.filter((c) => c.url.indexOf(self.registration.scope) === 0)[0];
+    if (here) {
+      await here.focus();
+      if (data.link) here.postMessage({ type: 'open-notif', link: data.link, id: data.id });
+      return;
+    }
+    const url = new URL('./', self.registration.scope);
+    if (data.link) url.hash = 'notif=' + encodeURIComponent(data.link) + '&id=' + encodeURIComponent(data.id || '');
+    await self.clients.openWindow(url.href);
+  })());
 });
