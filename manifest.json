@@ -1,21 +1,15 @@
 {
-  "name": "Calgas Tasks",
-  "short_name": "CalgasTasks",
-  "description": "Internal task manager — create tasks, assign responsible and monitoring people, track progress and points.",
-  "start_url": "./index.html",
+  "name": "Calgas Tasks — CALGAS",
+  "short_name": "Calgas Tasks",
+  "description": "CALGAS tasks: assign, monitor, comment with photos, and earn points when tasks are completed.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f0ea",
-  "theme_color": "#f3f0ea",
+  "background_color": "#15181d",
+  "theme_color": "#15181d",
   "icons": [
-    {
-      "src": "https://raw.githubusercontent.com/vangaprasannakumar/Stock_Manager/refs/heads/main/logo/LOGO-192x192.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "https://raw.githubusercontent.com/vangaprasannakumar/Stock_Manager/refs/heads/main/logo/LOGO-512x512.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
+    { "src": "https://calgas.github.io/Stock-Management/logo/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://calgas.github.io/Stock-Management/logo/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "https://calgas.github.io/Stock-Management/logo/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
