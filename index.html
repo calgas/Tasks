@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="3.0.1">
+<meta name="app-version" content="3.0.2">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -730,6 +730,21 @@
   .pts-card { display: flex; gap: 14px; align-items: center; }
   .pts-card .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--copper-ink); }
   .user-off td { opacity: .55; }
+  /* Raised and completed per week */
+  .wlegend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+  .wlegend span { display: inline-flex; align-items: center; gap: 6px; }
+  .wlegend i { width: 10px; height: 10px; border-radius: 3px; }
+  .wlegend i.made, .wbar.made { background: linear-gradient(180deg, var(--copper), #d9884d); }
+  .wlegend i.done, .wbar.done { background: linear-gradient(180deg, var(--ok), #6cc49b); }
+  .wchart { display: flex; align-items: stretch; gap: 8px; height: 190px; padding: 16px 20px 14px; }
+  .wcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+  .wbars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--line); }
+  .wbar { position: relative; width: 42%; max-width: 22px; border-radius: 5px 5px 2px 2px; }
+  .wbar em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .wbar.made em { color: var(--copper-ink); } .wbar.done em { color: var(--ok-ink); }
+  .wbar.zero { height: 0 !important; } .wbar.zero em { display: none; }
+  .wcol small { font-size: 10.5px; color: var(--ink-faint); font-family: var(--mono); white-space: nowrap; }
+  @media (max-width: 780px) { .wchart { gap: 4px; padding: 14px 10px 12px; } .wcol small { font-size: 9.5px; } .wbar { width: 44%; } }
   .tbl th.num { font-family: var(--font); font-size: 11px; text-align: right; }
   @media (max-width: 780px) { .search { min-width: 88px; } #pageTitlePhone.short { flex: 0 0 auto !important; font-family: var(--mono); font-size: 15px; } }
   @media (max-width: 1000px) { .tgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -1218,7 +1233,7 @@ const AppPrompts = (function () {
    Card Tracker and Orders & Dispatch share.
    ========================================================================= */
 
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.0.2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtJ6kKudl6udM_keLawIVC_OgkD7_PAgSoRfJnkBsxaSPhylsw_LSe11hKGOt-D82V/exec';
 const APP_URL = 'https://calgas.github.io/Tasks/';
 const SESSION_KEY = 'tasks_session';
@@ -2514,8 +2529,13 @@ function renderOverview() {
     <div class="grid g-2" style="margin-top:16px">
       <div class="card"><div class="card-head"><div><h3>Active tasks by priority</h3><p>${active.length} open or in progress</p></div></div>
         <div style="padding:12px 0 16px">${byPri.map(([p, n]) => `<div class="hbar"><span>${priBadge(p)}</span><div class="track"><span style="width:${n / maxPri * 100}%;background:${p === 'Urgent' ? 'var(--bad)' : p === 'High' ? 'var(--warn)' : p === 'Medium' ? 'var(--azure)' : '#9aa3af'}"></span></div><b>${n}</b></div>`).join('')}</div></div>
-      <div class="card"><div class="card-head"><div><h3>Raised and completed per week</h3><p>Last 8 weeks · <span style="color:var(--copper-ink)">■</span> raised <span style="color:var(--ok-ink)">■</span> completed</p></div></div>
-        <div class="weekchart">${weeks.map(w => `<div class="wk"><b>${w.made || ''}${w.done ? '<span style="color:var(--ok-ink)"> · ' + w.done + '</span>' : ''}</b><div style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center"><span style="height:${w.made / maxW * 100}%"></span><span style="height:${w.done / maxW * 100}%;background:linear-gradient(180deg,var(--ok),#6cc49b)"></span></div><small>${esc(w.label)}</small></div>`).join('')}</div></div>
+      <div class="card"><div class="card-head"><div><h3>Raised and completed per week</h3><p>Last 8 weeks, by week starting Monday</p></div>
+          <div class="wlegend"><span><i class="made"></i>Raised</span><span><i class="done"></i>Completed</span></div></div>
+        <div class="wchart" role="img" aria-label="Tasks raised and completed in each of the last 8 weeks">${weeks.map(w => {
+          // Each bar carries its own number; a week with none shows a flat line. 82% leaves room for the numbers.
+          const bar = (n, cls, what) => `<div class="wbar ${cls}${n ? '' : ' zero'}" style="height:${n ? Math.max(6, n / maxW * 82) : 0}%" title="${esc(w.label)}: ${n} ${what}"><em>${n}</em></div>`;
+          return `<div class="wcol"><div class="wbars">${bar(w.made, 'made', 'raised')}${bar(w.done, 'done', 'completed')}</div><small>${esc(w.label)}</small></div>`;
+        }).join('')}</div></div>
     </div>
     ${top.length ? `<div class="card" style="margin-top:16px"><div class="card-head"><div><h3>Points — the team</h3><p>Earned on completed tasks · Admins only</p></div><a class="btn btn-ghost btn-sm" href="#/team">Team &amp; Access</a></div>
       <div style="padding:10px 0 14px">${top.map(u => `<div class="hbar" style="grid-template-columns:160px 1fr 90px"><span style="display:flex;gap:8px;align-items:center;min-width:0">${avatar(u.username)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.name)}</span></span><div class="track"><span style="width:${u.earnedPoints / Math.max(1, top[0].earnedPoints) * 100}%"></span></div><b>${fmtNum(u.earnedPoints)}${u.pendingPoints ? ' <small class="faint">+' + fmtNum(u.pendingPoints) + '</small>' : ''}</b></div>`).join('')}</div></div>` : ''}`;
@@ -2708,7 +2728,7 @@ function renderTeam() {
       <td class="num">${fmtNum(u.earnedPoints)}</td><td class="num">${fmtNum(u.pendingPoints)}</td>
       <td>${u.active ? (u.mustChangePassword ? '<span class="badge b-warn">First sign-in pending</span>' : '<span class="badge b-ok">Active</span>') : '<span class="badge b-muted">Off</span>'}</td></tr>`).join('');
   return `<div class="page-head"><div><p style="margin:0">Add and manage the people who use Calgas Tasks, and see their points. New people get a temporary password by email.</p></div>
-      <button class="btn btn-primary" data-act="add-user">${ico('plus')}Add a person</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-act="recount" title="Work everyone's points out again from their tasks">${ico('star')}Recount points</button><button class="btn btn-primary" data-act="add-user">${ico('plus')}Add a person</button></div></div>
     <div class="toolbar"><input class="input" id="teamQ" placeholder="Search people" value="${esc(S.view.teamQ)}" style="max-width:320px" autocomplete="off"></div>
     <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr>${thSort('team', 'name', 'Name')}${thSort('team', 'username', 'Username')}${thSort('team', 'role', 'Role')}${thSort('team', 'department', 'Department')}<th>Email</th><th>Phone</th>
       ${thSort('team', 'earnedPoints', 'Earned', 'num')}${thSort('team', 'pendingPoints', 'Pending', 'num')}${thSort('team', 'active', 'Status')}</tr></thead><tbody>${rows || '<tr><td colspan="9" class="empty">No one matches.</td></tr>'}</tbody></table></div></div>`;
@@ -2800,6 +2820,55 @@ ACT.fbsend = async (el) => {
     await api('sendFeedback', { kind, subject: $('#fbSubject').value, message: $('#fbMessage').value, page: S._lastPage, appVersion: APP_VERSION, device: navigator.userAgent + ' · ' + innerWidth + '×' + innerHeight });
     toast('Thank you — sent.', 'ok'); $('#fbSubject').value = ''; $('#fbMessage').value = ''; $('#fbErr').textContent = '';
   } catch (e) { $('#fbErr').textContent = e.message; } finally { done(); }
+};
+
+/* ---------- Recount points (Admins) ----------
+   Works each person's points out again from their tasks and lists what
+   differs; "Set the points" saves them. Names on tasks that no account has
+   (an old username) can be moved to an account first. */
+ACT.recount = async (el) => {
+  const done = btnBusy(el, 'Checking…');
+  let r;
+  try { r = await api('recountPoints', {}); } catch (x) { if (x.code !== 'SESSION') toast(x.message, true); return; } finally { done(); }
+  if (!r.diffs.length && !r.orphans.length) { toast('Everyone’s points match their tasks.', 'ok'); return; }
+  const accounts = (S.D.team || []).filter(u => u.active).sort((a, b) => azCmp(a.name, b.name));
+  const signed = (a, b) => a === b ? `<span class="num">${fmtNum(b)}</span>` : `<span class="num faint" style="text-decoration:line-through">${fmtNum(a)}</span> → <b class="num">${fmtNum(b)}</b>`;
+  const m = openModal(modalHead('Team & Access', 'Recount points', 'Worked out from the tasks: a task’s points are pending on each person assigned while it is Open or In Progress, and earned once it is Completed or Closed.') +
+    `<div class="modal-body">
+      ${r.orphans.length ? `<div class="fsec">Names on tasks with no account</div>
+        <p class="hint" style="margin:-6px 0 0">Usually an old username. Move it to the person’s account, then their points count.</p>
+        ${r.orphans.map(o => `<div class="plan-line" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b class="mono">${esc(o.username)}</b> · on ${o.tasks.map(esc).join(', ')}${o.earned || o.pending ? ` · ${fmtNum(o.earned)} earned, ${fmtNum(o.pending)} pending` : ''}</div>
+          <select class="input" data-orphan="${esc(o.username)}" style="width:auto;min-width:190px"><option value="">Move to…</option>${accounts.map(u => `<option value="${esc(u.username)}">${esc(u.name)} (${esc(u.username)})</option>`).join('')}</select>
+          <button class="btn btn-ghost btn-sm" data-move="${esc(o.username)}">Move</button></div>`).join('')}` : ''}
+      ${r.diffs.length ? `<div class="fsec">Points that differ</div><div class="tbl-wrap" style="max-height:none"><table class="tbl" style="cursor:default"><thead><tr><th>Person</th><th>Earned</th><th>Pending</th></tr></thead><tbody>
+        ${r.diffs.map(d => `<tr style="cursor:default"><td><span style="display:inline-flex;gap:8px;align-items:center">${avatar(d.username)}${esc(d.name)}</span></td><td>${signed(d.earnedWas, d.earned)}</td><td>${signed(d.pendingWas, d.pending)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="note">Everyone with an account has the right points.</div>'}
+      <div class="form-error" id="rcErr"></div></div>
+    <div class="modal-foot"><span class="grow"></span><button class="btn btn-ghost" data-close>Cancel</button>${r.diffs.length ? `<button class="btn btn-primary" id="rcApply">${ico('check')}Set the points</button>` : ''}</div>`, { wide: true });
+  m.el.addEventListener('click', async (e) => {
+    const mv = e.target.closest('[data-move]');
+    if (mv) {
+      const from = mv.dataset.move, sel = m.el.querySelector(`[data-orphan="${CSS.escape(from)}"]`), to = sel && sel.value;
+      if (!to) { $('#rcErr', m.el).textContent = 'Pick the account to move “' + from + '” to.'; return; }
+      const name = (accounts.find(u => u.username === to) || {}).name || to;
+      if (!await confirmBox('Move “' + from + '” to ' + name + ' on every task and comment? Their points are then recounted.', { title: 'Move an old name', ok: 'Move' })) return;
+      const d2 = btnBusy(mv, 'Moving…');
+      try {
+        const x = await api('reassignUsername', { from, to });
+        toast('Moved on ' + x.tasks + ' task' + (x.tasks === 1 ? '' : 's') + (x.updates ? ' and ' + x.updates + ' comment' + (x.updates === 1 ? '' : 's') : '') + '.', 'ok');
+        m.close(); await refresh(true); ACT.recount($('[data-act=recount]') || el);
+      } catch (x) { if (x.code !== 'SESSION') $('#rcErr', m.el).textContent = x.message; d2(); }
+      return;
+    }
+    if (e.target.closest('#rcApply')) {
+      const d3 = btnBusy(e.target.closest('#rcApply'), 'Saving…');
+      try {
+        const x = await api('recountPoints', { apply: true });
+        m.close(); toast(x.applied ? 'Points set for ' + x.diffs.length + ' ' + (x.diffs.length === 1 ? 'person' : 'people') + '.' : 'Nothing needed changing.', 'ok');
+        refresh(true);
+      } catch (x) { if (x.code !== 'SESSION') $('#rcErr', m.el).textContent = x.message; d3(); }
+    }
+  });
 };
 
 /* =========================================================================
