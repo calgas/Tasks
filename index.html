@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="3.0.0">
+<meta name="app-version" content="3.0.1">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -625,6 +625,8 @@
   .pts { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--copper-ink); background: var(--copper-soft); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
   .pts .icon { width: 12px; height: 12px; }
   .tid { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-faint); white-space: nowrap; }
+  .av { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #fff; flex: 0 0 auto; line-height: 1; letter-spacing: 0; }
+  .av.av-lg { width: 56px; height: 56px; font-size: 18px; }
   .people { display: inline-flex; align-items: center; }
   .people .av { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #fff; border: 2px solid var(--panel); margin-left: -6px; }
   .people .av:first-child { margin-left: 0; }
@@ -667,7 +669,7 @@
   .pchip .av { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
   .pchip.me { border-color: var(--copper); background: var(--copper-soft); }
   .tphoto { display: block; margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-soft); max-width: 420px; cursor: zoom-in; background: var(--line-soft); }
-  .tphoto img { display: block; width: 100%; max-height: 360px; object-fit: cover; }
+  .tphoto img { display: block; width: 100%; max-height: 440px; object-fit: contain; background: var(--panel-2); }
   .tl { display: flex; flex-direction: column; }
   .tl-item { display: flex; gap: 12px; padding: 12px 20px; position: relative; }
   .tl-item::before { content: ''; position: absolute; left: 36px; top: 46px; bottom: -12px; width: 2px; background: var(--line-soft); }
@@ -679,7 +681,7 @@
   .tl-text { margin-top: 4px; white-space: pre-wrap; line-height: 1.55; font-size: 13.5px; overflow-wrap: anywhere; }
   .tl-item.sys .tl-text { color: var(--ink-soft); }
   .tl-photo { display: inline-block; margin-top: 8px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-soft); cursor: zoom-in; background: var(--line-soft); }
-  .tl-photo img { display: block; width: 220px; height: 160px; object-fit: cover; }
+  .tl-photo img { display: block; width: 220px; height: 160px; object-fit: contain; background: var(--panel-2); }
   .tl-item.pending { opacity: .6; }
   .composer { padding: 14px 20px 18px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 10px; }
   .composer textarea { width: 100%; min-height: 76px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); font-size: 14px; resize: vertical; }
@@ -1216,7 +1218,7 @@ const AppPrompts = (function () {
    Card Tracker and Orders & Dispatch share.
    ========================================================================= */
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.0.1';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtJ6kKudl6udM_keLawIVC_OgkD7_PAgSoRfJnkBsxaSPhylsw_LSe11hKGOt-D82V/exec';
 const APP_URL = 'https://calgas.github.io/Tasks/';
 const SESSION_KEY = 'tasks_session';
@@ -2458,7 +2460,7 @@ function byUrgency(a, b) { return (PRI_ORDER[a.Priority] - PRI_ORDER[b.Priority]
 function hello() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 function myRowHtml(t, side) {
   return `<a class="myrow" href="#/task/${esc(t.TaskID)}" style="text-decoration:none;color:inherit">${priBadge(t.Priority).replace(/>[^<]*<\/span>$/, '></span>')}
-    <div class="grow"><b>${esc(t.Subject)}</b><small><span class="tid">${esc(t.TaskID)}</span> · ${esc(side || ('from ' + (t.RaisedByName || nameOf(t.RaisedBy))))} · ${esc(ago(t.UpdatedAt || t.CreatedAt))}</small></div>${statusBadge(t.Status)}</a>`;
+    <div class="grow"><b>${esc(t.Subject)}</b><small><span class="tid">${esc(t.TaskID)}</span> · ${esc(side || ('from ' + (t.RaisedByName || nameOf(t.RaisedBy)) + ' · ' + ago(t.UpdatedAt || t.CreatedAt)))}</small></div>${statusBadge(t.Status)}</a>`;
 }
 function feedText(u) {
   if (u.StatusTo && u.StatusFrom) return 'moved it from ' + u.StatusFrom + ' to ' + u.StatusTo + (u.Comment && !/^Status changed to/.test(u.Comment) ? ' — “' + u.Comment + '”' : '');
@@ -2633,7 +2635,7 @@ function timelineHtml(id) {
     const chip = u.StatusTo ? (u.StatusFrom ? statusBadge(u.StatusFrom) + ' → ' : '') + statusBadge(u.StatusTo) : '';
     const text = sys ? (u.StatusFrom ? '' : 'Created the task.') : (u.Comment || '');
     return `<div class="tl-item ${sys ? 'sys' : ''} ${u._pending ? 'pending' : ''}">${avatar(u.Author)}<div class="tl-body"><div class="tl-head"><b>${esc(u.AuthorName || nameOf(u.Author))}</b>${chip}<span title="${esc(dt(u.Timestamp))}">${u._pending ? 'Sending…' : esc(ago(u.Timestamp))}</span></div>
-      ${text ? `<div class="tl-text">${esc(text)}</div>` : ''}${u.AttachmentFileID ? `<button type="button" class="tl-photo" data-act="photo" data-id="${esc(u.AttachmentFileID)}">${img(u.AttachmentFileID, 480, '', 'Photo')}</button>` : ''}</div></div>`;
+      ${text ? `<div class="tl-text">${esc(text)}</div>` : ''}${u.AttachmentFileID && !(sys && !u.StatusFrom && S.taskBy[id] && S.taskBy[id].AttachmentFileID === u.AttachmentFileID) ? `<button type="button" class="tl-photo" data-act="photo" data-id="${esc(u.AttachmentFileID)}">${img(u.AttachmentFileID, 480, '', 'Photo')}</button>` : ''}</div></div>`;
   }).join('') + '</div>';
 }
 function composerHtml(id) {
@@ -2723,7 +2725,7 @@ function renderProfile() {
   const mine = S.D.tasks.filter(t => isResp(t));
   const done = mine.filter(t => t.Status === 'Completed' || t.Status === 'Closed').length;
   return `<div class="grid g-2">
-    <div class="card card-pad"><div style="display:flex;gap:14px;align-items:center">${avatar(m.username, '').replace('class="av', 'style="width:56px;height:56px;font-size:18px" class="av')}<div><h3 style="margin:0">${esc(m.name)}</h3><div class="muted">${esc([m.role, m.department].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="card card-pad"><div style="display:flex;gap:14px;align-items:center">${avatar(m.username, 'av-lg')}<div><h3 style="margin:0">${esc(m.name)}</h3><div class="muted">${esc([m.role, m.department].filter(Boolean).join(' · '))}</div></div></div>
       <div class="rows" style="margin-top:14px">
         <div class="row" style="cursor:default;padding:9px 0"><div class="r-main">Username</div><div class="mono">${esc(m.username)}</div></div>
         <div class="row" style="cursor:default;padding:9px 0"><div class="r-main">Email</div><div>${esc(m.email || '—')}</div></div>
