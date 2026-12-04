@@ -3,7 +3,7 @@
 // from Google's image servers are kept as they are seen (cache-first, newest
 // 400). Requests to the server are never cached.
 const CACHE_PREFIX = 'calgastasks-shell-';
-const CACHE_VERSION = CACHE_PREFIX + 'v16';
+const CACHE_VERSION = CACHE_PREFIX + 'v17';
 const MEDIA_CACHE = 'calgastasks-media-v1';
 const SHELL = ['./', './index.html', './manifest.json'];
 
