@@ -3,7 +3,7 @@
 // from Google's image servers are kept as they are seen (cache-first, newest
 // 400). Requests to the server are never cached.
 const CACHE_PREFIX = 'calgastasks-shell-';
-const CACHE_VERSION = CACHE_PREFIX + 'v17';
+const CACHE_VERSION = CACHE_PREFIX + 'v18';
 const MEDIA_CACHE = 'calgastasks-media-v1';
 const SHELL = ['./', './index.html', './manifest.json'];
 
@@ -52,7 +52,8 @@ self.addEventListener('fetch', e => {
 // If that fails, a plain line shows instead. Open pages are told, so their
 // bell catches up.
 const PUSH_CACHE = 'calgas-tasks-push';
-const ICON = 'https://calgas.github.io/Stock-Management/logo/icon-192.png';
+const ICON = new URL('icons/icon-192.png', self.registration.scope).href;
+const BADGE = new URL('icons/badge-96.png', self.registration.scope).href;
 
 async function latestNotification() {
   const cache = await caches.open(PUSH_CACHE);
@@ -72,7 +73,7 @@ async function latestNotification() {
 
 self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
-    let title = 'Calgas Tasks', options = { body: 'Something on your tasks needs a look. Open the app to see it.', icon: ICON, badge: ICON, tag: 'tasks-notification', data: {} };
+    let title = 'Calgas Tasks', options = { body: 'Something on your tasks needs a look. Open the app to see it.', icon: ICON, badge: BADGE, tag: 'tasks-notification', data: {} };
     try {
       const d = await latestNotification();
       const n = d && d.items && d.items[0];
@@ -80,7 +81,7 @@ self.addEventListener('push', (e) => {
         title = n.Title;
         options = {
           body: n.Body + (d.unread > 1 ? '\n(' + (d.unread - 1) + ' more unread)' : ''),
-          icon: ICON, badge: ICON, tag: n.ID, timestamp: Number(n.Created_At) || Date.now(),
+          icon: ICON, badge: BADGE, tag: n.ID, timestamp: Number(n.Created_At) || Date.now(),
           data: { link: n.Link || '', id: n.ID }
         };
         if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(d.unread).catch(() => {});
