@@ -1,6 +1,6 @@
 {
-  "name": "Calgas Tasks — CALGAS",
-  "short_name": "Calgas Tasks",
+  "name": "Calgas Tasks",
+  "short_name": "Tasks",
   "description": "CALGAS tasks: assign, monitor, comment with photos, and earn points when tasks are completed.",
   "start_url": "./",
   "scope": "./",
