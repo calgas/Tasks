@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="3.2.0">
+<meta name="app-version" content="3.3.0">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1016,6 +1016,93 @@ a.ca-card:focus-visible { outline: 2px solid var(--ca); outline-offset: 2px; }
    sidebar's foot keeps just the company mark and Collapse (3.41.0). */
 body.has-me-chip .rail-foot { display: none; }
 body.has-me-chip .rail-collapse { margin-bottom: 16px; }
+
+/* ---------- saving in the background, and part codes to make (22 Dec 2026) ---------- */
+#calgasFails { position: fixed; right: 18px; bottom: 18px; z-index: 9000; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 24px)); }
+.cs-fail { background: var(--card, var(--surface, #fff)); color: var(--ink, #1f2a37); border: 1px solid var(--bad, #b4372b); border-left-width: 5px; border-radius: 12px; padding: 13px 15px; box-shadow: 0 18px 44px -14px rgba(15, 20, 30, .45); font-size: 13px; }
+.cs-fail b { display: block; font-size: 13.5px; }
+.cs-fail p { margin: 5px 0 11px; line-height: 1.45; }
+.cs-fail-acts { display: flex; gap: 7px; justify-content: flex-end; flex-wrap: wrap; }
+.cs-fail-acts button { font: inherit; font-weight: 650; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--line, #d5d9e0); background: transparent; color: inherit; cursor: pointer; }
+.cs-fail-acts .is-main { background: var(--ink, #1f2a37); color: var(--card, var(--surface, #fff)); border-color: transparent; }
+.sug-make { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line-soft, var(--line, #e3e6eb)); background: transparent; color: inherit; padding: 11px 12px; font: inherit; cursor: pointer; }
+.sug-make b { display: block; color: var(--copper, #b0622f); font-size: 13.5px; }
+.sug-make small { color: var(--ink-soft, #667); font-size: 12px; }
+.sug-make:hover, .sug-make:focus-visible { background: var(--hover, rgba(120, 130, 150, .12)); outline: none; }
+.linklike { font: inherit; font-weight: 700; color: var(--copper, #b0622f); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.code-new { margin-top: 7px; font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.code-new span { color: var(--ink-soft, #667); }
+.code-new button { font: inherit; border: 1px solid var(--ok, #2f7d4f); background: transparent; color: inherit; border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+@keyframes justFilled { 0%, 60% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok, #2f7d4f) 40%, transparent); } 100% { box-shadow: none; } }
+.just-filled input { animation: justFilled 2.4s ease-out; border-color: var(--ok, #2f7d4f); }
+.badge.saving { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 760px) { #calgasFails { right: 12px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .just-filled input { animation: none; } }
+
+/* CALGAS NAV (Dec 2026) — the app switcher and search, shared. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+
+.cn-brand { cursor: pointer; border-radius: 12px; transition: background .15s; }
+.cn-brand:focus-visible { outline: 2px solid var(--copper, #b5652e); outline-offset: -2px; }
+.cn-caret { margin-left: auto; flex: none; display: inline-flex; color: #8b94a1; transition: transform .18s ease, color .15s; }
+.cn-brand[aria-expanded="true"] .cn-caret { transform: rotate(180deg); color: #fff; }
+@media (hover: hover) { .cn-brand:hover .cn-caret { color: #fff; } }
+.cn-apps { position: fixed; z-index: 95; width: 292px; overflow: auto; padding: 8px; border-radius: 16px; background: var(--panel, var(--surface, #fff)); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 60px -18px rgba(8, 12, 20, .5); animation: cn-in .14s ease; }
+@keyframes cn-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.cn-apps-h { font-size: 12px; font-weight: 600; color: var(--ink-faint); padding: 7px 10px 6px; }
+.cn-app { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 11px; color: inherit; text-decoration: none; outline: none; }
+.cn-app-i { width: 34px; height: 34px; border-radius: 10px; flex: none; overflow: hidden; } .cn-app-i > svg { display: block; width: 34px; height: 34px; padding: 7px; color: #fff; } .cn-app-i img { display: block; width: 34px; height: 34px; }
+.cn-app-t { flex: 1; min-width: 0; } .cn-app-t b { display: block; font-size: 13.5px; font-weight: 650; } .cn-app-t small { display: block; font-size: 11.5px; color: var(--ink-faint); }
+.cn-app:hover, .cn-app:focus-visible { background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .12))); }
+.cn-app.is-here { cursor: default; } .cn-app.is-here svg { color: var(--ok, #2f7d4f); }
+
+/* The page's name keeps its place; the search box gives way first. */
+.cn-host { flex: 0 1 340px; min-width: 150px; } .has-cn .topbar .grow { min-width: 124px; }
+.cn-search { display: inline-flex; align-items: center; gap: 9px; height: 40px; width: 100%; padding: 0 8px 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel, var(--surface, #fff)); color: var(--ink-faint); font: inherit; font-size: 13.5px; cursor: text; text-align: left; flex: 0 1 auto; transition: border-color .15s, box-shadow .15s; }
+.cn-search span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-search:focus-visible, .cn-search:hover { border-color: var(--copper, #b5652e); outline: none; }
+.cn-search:focus-visible { box-shadow: 0 0 0 3px var(--copper-soft, rgba(181, 101, 46, .18)); }
+.cn-search svg { flex: none; }
+.cn-search kbd, .cn-pal kbd { font: 600 11px/1 var(--font, var(--font-body, inherit)); padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .1))); color: var(--ink-soft); white-space: nowrap; }
+
+.cn-pal { position: fixed; inset: 0; z-index: 9500; background: rgba(12, 16, 22, .42); display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 110px) 16px 16px; animation: cn-fade .12s ease; }
+@keyframes cn-fade { from { opacity: 0; } to { opacity: 1; } }
+.cn-box { width: min(640px, 100%); max-height: min(70vh, 620px); display: flex; flex-direction: column; background: var(--panel, var(--surface, #fff)); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px -24px rgba(6, 10, 18, .65); animation: cn-in .14s ease; }
+.cn-in { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--ink-faint); }
+.cn-in input { flex: 1; min-width: 0; height: 58px; border: 0; background: transparent; font: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: none; padding: 0; }
+.cn-list { overflow: auto; padding: 6px 8px 10px; }
+.cn-g { font-size: 12px; font-weight: 600; color: var(--ink-faint); padding: 11px 10px 5px; }
+.cn-it { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.cn-it.on { background: var(--hover, var(--hover-surface, rgba(120, 130, 150, .14))); }
+.cn-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--ink-soft); border: 1px solid var(--line); }
+.cn-it.on .cn-ic { color: #fff; background: var(--copper, #b5652e); border-color: transparent; }
+.cn-tx { flex: 1; min-width: 0; } .cn-tx b { display: block; font-size: 14px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cn-tx small { display: block; font-size: 12px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-it em { font-style: normal; font-size: 11.5px; color: var(--ink-faint); flex: none; }
+.cn-none { padding: 34px 20px 38px; text-align: center; } .cn-none b { display: block; } .cn-none span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-faint); }
+.cn-foot { display: flex; gap: 18px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-faint); } .cn-foot span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* A quieter top bar: the size of the text and the theme are in your menu. */
+.has-cn .topbar .zoom-ctl, .has-cn .topbar #themeBtn, .has-cn .topbar #themeToggleBtn, .has-cn .topbar #adminRecalcBtn { display: none !important; }
+.me-zoom { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 12px; font-size: 13.5px; } .me-zoom > span { flex: 1; }
+.me-zoom button { font: inherit; font-weight: 650; min-width: 34px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; } .me-zoom button:hover { background: var(--hover, var(--hover-surface)); } .me-zoom .z { min-width: 54px; font-variant-numeric: tabular-nums; }
+.has-cn .topbar .crumb { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 550; } .has-cn .topbar .crumb a { color: inherit; text-decoration: none; } .has-cn .topbar .crumb a:hover { color: var(--copper-ink, var(--copper)); text-decoration: underline; }
+.has-cn .topbar .crumb:empty { display: none; }
+/* Room for the word beside the dot: "Live", "Saving 1…", "Offline". */
+@media (min-width: 1181px) { .has-cn .topbar #syncText { display: inline; } }
+.has-cn .topbar .sync.busy #syncText, .has-cn .topbar .sync.off #syncText { display: inline; }
+
+@media (max-width: 1180px) { .cn-caret { display: none; } .cn-apps { left: 8px !important; } }
+@media (max-width: 780px) {
+  .cn-search { width: 40px; height: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; cursor: pointer; color: var(--ink); } .cn-search span, .cn-search kbd { display: none; }
+  .has-cn .topbar { column-gap: 6px; } .cn-host { margin-left: auto; flex: none; min-width: 0; }
+  .has-cn .topbar .mobile-brand { flex: 1 1 0; } .has-cn .topbar .mobile-brand-name { font-size: 14px; white-space: normal; line-height: 1.15; } .has-cn .topbar .mobile-brand-sub { display: none; }
+  .btn.phone-only { display: inline-flex !important; }
+  .cn-pal { padding: 0; } .cn-box { max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; } .cn-foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cn-apps, .cn-pal, .cn-box { animation: none; } }
+@media print { .cn-pal, .cn-apps { display: none; } }
 </style>
 </head>
 <body>
@@ -1110,11 +1197,7 @@ body.has-me-chip .rail-collapse { margin-bottom: 16px; }
       <button class="icon-btn hidden" id="backBtn" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
       <div class="grow desk-only"><div class="crumb" id="crumb"></div><h2 id="pageTitle"></h2></div>
       <h2 class="phone-only" id="pageTitlePhone" style="flex:0 1 auto"></h2>
-      <div class="search" id="searchBox">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input id="searchInput" placeholder="Find a task, ID or person" autocomplete="off" aria-label="Search">
-        <div class="search-pop hidden" id="searchPop"></div>
-      </div>
+      <div class="cn-host" id="searchBox"></div>
       <div class="sync-wrap"><button type="button" class="sync" id="sync" aria-haspopup="dialog" aria-expanded="false" title="See what is being saved or loaded"><i></i><span id="syncText">Up to date</span></button>
         <div class="sync-panel hidden" id="syncPanel" role="dialog" aria-label="What is syncing"></div></div>
       <div class="zoom-ctl desk-only" role="group" aria-label="Zoom"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="0" class="zl" id="zoomLabel">100%</button><button data-zoom="1" aria-label="Zoom in">+</button></div>
@@ -1575,6 +1658,247 @@ var CalgasFiles = (function () {
 })();
 
 /* =========================================================================
+   CALGAS SYNC (22 Dec 2026) — shared by Stock Management, Orders & Dispatch
+   and Batch Card Tracker (source: apps-backend/shared/calgas-sync.js).
+
+   CalgasSync.create(…)   keeps the app's data in step with its server: it
+     asks "what changed?" every few seconds while someone is using the app and
+     is sent only the parts that differ. The parts are kept in IndexedDB, so
+     the app opens on them at once. A save in one app tells the other CALGAS
+     tabs on this device straight away (BroadcastChannel); other devices see
+     it at their next question.
+
+   CalgasSync.outbox(…)   saves in the background: the form closes at once,
+     what was entered shows as done, and the save goes out behind it, one
+     after another. Each waits in IndexedDB until the server has taken it, so
+     a lost connection or a closed tab loses nothing. If the server refuses
+     one, a card says why and offers to open it again.
+   ========================================================================= */
+const CalgasSync = (function () {
+  'use strict';
+  /* ---------- a small key-value store in IndexedDB ---------- */
+  let dbp = null;
+  const mem = new Map();                       // when IndexedDB isn't there (private windows)
+  function db() {
+    if (!dbp) dbp = new Promise((res) => {
+      try {
+        const rq = indexedDB.open('calgas-apps', 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+        rq.onsuccess = () => { rq.result.onversionchange = () => { rq.result.close(); dbp = null; }; res(rq.result); };
+        rq.onerror = () => res(null); rq.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) {
+    const d = await db(); if (!d) return undefined;
+    return new Promise((res) => {
+      let out;
+      try {
+        const t = d.transaction('kv', mode), rq = fn(t.objectStore('kv'));
+        if (rq) rq.onsuccess = () => { out = rq.result; };
+        t.oncomplete = () => res(out); t.onerror = t.onabort = () => res(undefined);
+      } catch (e) { res(undefined); }
+    });
+  }
+  async function get(k) { const v = await tx('readonly', s => s.get(k)); return v === undefined ? mem.get(k) : v; }
+  async function set(k, v) { mem.set(k, v); await tx('readwrite', s => { s.put(v, k); }); }
+  async function del(k) { mem.delete(k); await tx('readwrite', s => { s.delete(k); }); }
+  async function clear(prefix) {
+    const keys = await tx('readonly', s => s.getAllKeys()) || [];
+    for (const k of keys.concat(Array.from(mem.keys()))) if (String(k).indexOf(prefix) === 0) await del(k);
+  }
+
+  /* ---------- other CALGAS tabs on this device ---------- */
+  let bc = null; const hears = [];
+  try {
+    bc = new BroadcastChannel('calgas-sync');
+    bc.onmessage = (e) => { const m = e.data || {}; hears.forEach(f => { try { f(m); } catch (x) {} }); };
+  } catch (e) {}
+  function tell(msg) { try { if (bc) bc.postMessage(Object.assign({ at: Date.now() }, msg)); } catch (e) {} }
+  function hear(fn) { hears.push(fn); }
+
+  /* ---------- keeping in step ----------
+     o.app          'bct' | 'od' | 'stock'
+     o.key()        whose copy this is (the cache key), '' when signed out
+     o.ask(params)  getSync on the server: { have, fresh, nudge } → { hash, same, parts, version, serverTime }
+     o.took(names, reply)  the parts named have changed (names may be empty)
+     o.busy()       true while a save is on its way (its answer comes first)   */
+  const BUSY_EVERY = 8000, IDLE_EVERY = 30000, IDLE_AFTER = 180000;
+  function create(o) {
+    const st = { have: {}, parts: {}, at: 0, serverAt: 0, running: null, again: null, next: null, timer: null, on: false, wrote: 0, input: Date.now(), fails: 0, key: '' };
+    let saveTimer = null;
+    function persist() {
+      clearTimeout(saveTimer);
+      const key = st.key;
+      saveTimer = setTimeout(() => {
+        if (!key || key !== st.key) return;
+        const have = Object.assign({}, st.have), parts = Object.assign({}, st.parts);
+        (o.transient || []).forEach(k => { delete have[k]; delete parts[k]; });      // not for this device to keep
+        set('data:' + key, { at: st.at, have, parts });
+      }, 600);
+    }
+    // The copy kept on this device; true when there is one.
+    async function open() {
+      st.key = o.key(); st.have = {}; st.parts = {}; st.at = 0;
+      const kept = st.key && await get('data:' + st.key);
+      if (!kept || !kept.parts || !Object.keys(kept.parts).length) return false;
+      st.have = kept.have || {}; st.parts = kept.parts; st.at = kept.at || 0;
+      return true;
+    }
+    function take(r) {
+      if (!r || !r.hash) return [];
+      const names = Object.keys(r.parts || {});
+      Object.keys(st.parts).forEach(k => { if (!(k in r.hash)) { delete st.parts[k]; names.push(k); } });
+      Object.assign(st.parts, r.parts || {});
+      st.have = r.hash; st.at = Date.now(); st.fails = 0;
+      if (names.length) persist();
+      return names;
+    }
+    function sync(x) {
+      x = x || {};
+      if (st.running) {
+        if (!x.nudge && !x.fresh) return st.running;
+        // A question already on its way was asked before this one's reason: ask again after it.
+        st.again = Object.assign(st.again || {}, x);
+        if (!st.next) st.next = st.running.catch(() => {}).then(() => { const a = st.again; st.again = null; st.next = null; return sync(a); });
+        return st.next;
+      }
+      if (!st.key || st.key !== o.key()) return Promise.resolve([]);
+      clearTimeout(st.timer);
+      const key = st.key;
+      return (st.running = (async () => {
+        try {
+          let nudge = x.nudge ? 1 : undefined;
+          for (let go = 0; ; go++) {
+            const from = Date.now();
+            const r = await o.ask({ have: x.fresh ? {} : st.have, fresh: x.fresh ? 1 : undefined, nudge });
+            if (key !== o.key()) return [];
+            // Asked before a save finished: its answer may be from before the save.
+            if (st.wrote > from && go < 3) { nudge = 1; continue; }
+            const names = take(r);
+            o.took(names, r);
+            return names;
+          }
+        } catch (e) { st.fails++; if (!x.quiet) throw e; return []; }
+        finally { st.running = null; if (!st.next) plan(); }
+      })());
+    }
+    // What a save was answered with (its "sync"): taken at once.
+    function accept(r) { const names = take(r); if (names.length) o.took(names, r); return names; }
+    // A save has gone through: later answers count, and other tabs are told.
+    function wrote(topic) { st.wrote = Date.now(); tell({ app: o.app, user: st.key, topic: topic || '' }); }
+    function plan() {
+      clearTimeout(st.timer);
+      if (!st.on || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+      const every = Date.now() - st.input > IDLE_AFTER ? IDLE_EVERY : BUSY_EVERY;
+      st.timer = setTimeout(() => { if (o.busy && o.busy()) plan(); else sync({ quiet: 1 }).catch(() => {}); }, Math.min(120000, every * Math.pow(2, Math.min(4, st.fails))));
+    }
+    function wake() { if (st.on && navigator.onLine !== false && document.visibilityState !== 'hidden' && Date.now() - st.at > 2500) sync({ quiet: 1, nudge: 1 }).catch(() => {}); }
+    function start() { st.on = true; plan(); }
+    function stop() { st.on = false; clearTimeout(st.timer); st.key = ''; }
+    const active = () => { const was = st.input; st.input = Date.now(); if (Date.now() - was > IDLE_AFTER && Date.now() - st.at > 10000) wake(); };
+    ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, active, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { st.input = Date.now(); wake(); } else { clearTimeout(st.timer); } });
+    window.addEventListener('focus', wake); window.addEventListener('online', () => { st.fails = 0; wake(); });
+    hear((m) => { if (st.on && !m.quiet) setTimeout(() => sync({ quiet: 1, nudge: 1 }).catch(() => {}), 60); });
+    return { state: st, parts: () => st.parts, open, sync, accept, wrote, start, stop, persist };
+  }
+
+  /* ---------- saving in the background ----------
+     o.key()            whose saves these are
+     kinds[kind] = { label(item), run(item, file) → Promise, done(result, item), show(D, item), again(item) }
+       show puts what was entered into the copy on screen (never into the
+       server's own rows); again opens the form with it, after a refusal.
+     o.changed()        the list changed: draw the screen again                */
+  function outbox(o) {
+    const items = [], live = {};
+    let running = false, timer = null, wait = 0;
+    const keyNow = () => 'out:' + o.key();
+    function keep() { const k = o.key(); if (k) set('out:' + k, items.map(i => Object.assign({}, i, { state: i.state === 'run' ? 'wait' : i.state }))); }
+    // uploads: { name: Promise → file ID } already on their way (a photo sent
+    // as soon as it was taken). If one is lost, its picture goes with the save.
+    function add(kind, item, uploads) {
+      const it = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: Date.now(), state: 'wait' }, item, { kind });
+      items.push(it); if (uploads) live[it.id] = uploads;
+      keep(); o.changed(it); next(); return it;
+    }
+    const blob64 = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+    // The item's files as the server takes them: an ID when it is already up, else the picture itself.
+    async function filesFor(it) {
+      const ids = {}, files = {};
+      for (const n of Object.keys(it.files || {})) {
+        const up = live[it.id] && live[it.id][n];
+        if (up) { try { ids['file:' + n] = await up; continue; } catch (e) {} }
+        const f = it.files[n]; files[n] = Object.assign({ data: await blob64(f.blob), mime: f.blob.type }, f.meta);
+      }
+      return { ids, files };
+    }
+    async function next() {
+      if (running || !o.key()) return;
+      const it = items.find(i => i.state === 'wait'); if (!it) return;
+      running = true; it.state = 'run'; clearTimeout(timer); o.changed();
+      const key = o.key(), k = o.kinds[it.kind];
+      try {
+        const params = JSON.parse(JSON.stringify(it.params || {}));
+        const f = await filesFor(it);
+        const swap = (x) => { Object.keys(x || {}).forEach(n => { if (typeof x[n] === 'string' && f.ids[x[n]]) x[n] = f.ids[x[n]]; }); };
+        swap(params); swap(params.media);
+        if (Object.keys(f.files).length) params.files = f.files;
+        const r = await k.run(params, it);
+        drop(it); wait = 0;
+        if (key === o.key()) { k.done(r, it); o.changed(it, r); }
+      } catch (e) {
+        if (e && (e.network || e.code === 'SESSION')) {
+          it.state = 'wait'; it.tries = (it.tries || 0) + 1;
+          // Signed out: it waits for the same person's next sign-in.
+          if (e.code !== 'SESSION') { wait = Math.min(60000, (wait || 2500) * 2); timer = setTimeout(next, wait); }
+          o.changed(); running = false; return;
+        }
+        it.state = 'failed'; it.error = (e && e.message) || 'It couldn’t be saved.'; keep();
+        o.changed(it); cards();
+      }
+      running = false; next();
+    }
+    function drop(it) { const i = items.indexOf(it); if (i > -1) items.splice(i, 1); delete live[it.id]; keep(); cards(); }
+    async function open() {
+      items.length = 0;
+      const kept = o.key() && await get(keyNow());
+      (kept || []).forEach(i => { if (o.kinds[i.kind]) items.push(i); });
+      if (items.length) { o.changed(); cards(); next(); }
+      return items.length;
+    }
+    function close() { clearTimeout(timer); items.length = 0; cards(); }
+    // What is on its way, laid over a copy of the data.
+    function over(D) { items.forEach(i => { if (i.state !== 'failed') { try { o.kinds[i.kind].show(D, i); } catch (e) {} } }); return D; }
+    // A save the server refused stays in view until something is done about it.
+    function cards() {
+      let box = document.getElementById('calgasFails');
+      const bad = items.filter(i => i.state === 'failed');
+      if (!bad.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement('div'); box.id = 'calgasFails'; box.setAttribute('role', 'alert'); document.body.appendChild(box); }
+      box.innerHTML = '';
+      bad.forEach(it => {
+        const c = document.createElement('div'), k = o.kinds[it.kind]; c.className = 'cs-fail';
+        const b = document.createElement('b'), p = document.createElement('p'), acts = document.createElement('div'); acts.className = 'cs-fail-acts';
+        b.textContent = 'Not saved: ' + k.label(it); p.textContent = it.error;
+        const btn = (t, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; if (cls) x.className = cls; x.onclick = fn; acts.appendChild(x); };
+        btn('Dismiss', '', () => { drop(it); o.changed(); });
+        btn('Try again', k.again ? '' : 'is-main', () => { it.state = 'wait'; it.error = ''; cards(); keep(); o.changed(); next(); });
+        if (k.again) btn('Open it', 'is-main', () => { drop(it); o.changed(); k.again(it); });
+        c.append(b, p, acts); box.appendChild(c);
+      });
+    }
+    window.addEventListener('online', () => { wait = 0; next(); });
+    window.addEventListener('beforeunload', (e) => { if (items.some(i => i.state === 'run' || (i.state === 'wait' && live[i.id]))) { e.preventDefault(); e.returnValue = ''; } });
+    return { items, add, open, close, over, next, count: () => items.filter(i => i.state !== 'failed').length, pending: () => items.length };
+  }
+  // The device keeps the data for good where it may (no eviction when disk runs low).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  return { create, outbox, get, set, del, clear, tell, hear };
+})();
+
+/* =========================================================================
    CALGAS SHELL — the parts every CALGAS app shares (source:
    apps-backend/shared/calgas-shell.js; Stock Management carries a copy
    between the CALGAS-SHELL markers, written by shared/sync_stock.py).
@@ -1719,6 +2043,7 @@ const CalgasShell = (function () {
           (photo ? '<button type="button" data-me="nophoto" title="Remove photo" aria-label="Remove photo">' + SVG(I.trash, 15) + '</button>' : '') + '</div>' : '') +
         '</div></div>' +
       (P.items || []).map((it, i) => (it.when && !it.when()) ? '' : '<button type="button" class="me-item" data-me-i="' + i + '">' + SVG(I[it.icon] || I.info) + esc(it.label) + '</button>').join('') +
+      (P.zoom ? '<div class="me-zoom"><span>Text size</span><button type="button" data-me="zoom" data-z="-1" aria-label="Smaller">−</button><button type="button" class="z" data-me="zoom" data-z="0" title="Back to 100%">' + esc(P.zoom.label()) + '</button><button type="button" data-me="zoom" data-z="1" aria-label="Larger">+</button></div>' : '') +
       (P.theme ? '<button type="button" class="me-item" data-me="theme">' + SVG(dark ? I.sun : I.moon) + (dark ? 'Light theme' : 'Dark theme') + '</button>' : '') +
       (P.about ? (typeof P.about === 'function' ? '<button type="button" class="me-item" data-me="about">' + SVG(I.info) + 'About this app</button>'
         : '<a class="me-item" data-me="about" href="' + esc(P.about) + '">' + SVG(I.info) + 'About this app</a>') : '') +
@@ -1812,6 +2137,7 @@ const CalgasShell = (function () {
         const k = b.dataset.me;
         if (k === 'photo') { pickPhoto(); return; }
         if (k === 'nophoto') { removePhoto(); return; }
+        if (k === 'zoom') { P.zoom.step(Number(b.dataset.z)); renderPop(); placePop(); return; }
         if (k === 'theme') { const d = document.documentElement.getAttribute('data-theme') === 'dark'; P.theme(d ? 'light' : 'dark'); renderPop(); return; }
         openPop(false);
         if (k === 'out') P.signOut();
@@ -1869,10 +2195,11 @@ const CalgasShell = (function () {
     const ok = await confirmBox('Clear app data on this device?', 'This signs you out of <b>' + esc(C.name || 'this app') + '</b> here, clears what it keeps on this device (saved lists, settings, the offline copy) and loads it fresh. Your data on the server isn’t touched, and the other CALGAS apps stay as they are.', 'Clear and reload');
     if (!ok) return;
     const pre = C.storeKeys || [C.key];
-    try { Object.keys(localStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) localStorage.removeItem(k); }); } catch (e) {}
-    try { Object.keys(sessionStorage).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) sessionStorage.removeItem(k); }); } catch (e) {}
+    const wipe = () => [() => localStorage, () => sessionStorage].forEach((st) => { try { const o = st(); Object.keys(o).forEach((k) => { if (pre.some((p) => k.indexOf(p) === 0)) o.removeItem(k); }); } catch (e) {} });
+    wipe();
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => (C.caches || []).some((p) => k.indexOf(p) === 0)).map((k) => caches.delete(k))); } } catch (e) {}
     try { (C.idb || []).forEach((n) => indexedDB.deleteDatabase(n)); } catch (e) {}
+    try { for (const p of (C.syncKeys || [])) { await CalgasSync.clear('data:' + p); await CalgasSync.clear('out:' + p); } } catch (e) {}
     try {
       if (navigator.serviceWorker) {
         const scope = new URL('./', location.href).href;
@@ -1880,6 +2207,7 @@ const CalgasShell = (function () {
         await Promise.all(regs.filter((r) => r.scope === scope).map((r) => r.unregister()));
       }
     } catch (e) {}
+    wipe();   // an answer that came in meanwhile may have kept a list again
     location.replace(location.pathname + '?fresh=' + Date.now());
   }
   function bindAbout(root) {
@@ -1910,6 +2238,195 @@ const CalgasShell = (function () {
   return { init: init, foldNav: foldNav, profile: profile, paintProfile: paint, aboutHtml: aboutHtml, bindAbout: bindAbout, clearData: clearData, setMini: setMini, closeMenu: () => openPop(false) };
 })();
 
+/* =========================================================================
+   CALGAS NAV (22 Dec 2026) — getting around, the same in Stock Management,
+   Orders & Dispatch and Batch Card Tracker (source:
+   apps-backend/shared/calgas-nav.js).
+
+   - The app's name at the top left opens the list of CALGAS apps.
+   - Search (Ctrl K, or /): pages, things to do, and every batch, order, item,
+     indent, dispatch and customer — of all three apps, from the copies kept
+     on this device, so it answers as you type.
+   - 24 Dec 2026: Product Library, Tasks and CapHub too. These give their own
+     records (records()); Tasks and CapHub have their own sign-in, so they
+     look only in themselves (alone).
+   ========================================================================= */
+const CalgasNav = (function () {
+  'use strict';
+  const SITE = { stock: 'https://calgas.github.io/Stock-Management/', od: 'https://calgas.github.io/Orders-Dispatch/', bct: 'https://calgas.github.io/Batch-Card-Tracker/',
+    pl: 'https://calgas.github.io/Product-Library/', tasks: 'https://calgas.github.io/Tasks/', caphub: 'https://calgas.github.io/CapHub/' };
+  const NAMES = { stock: 'Stock Management', od: 'Orders & Dispatch', bct: 'Batch Card Tracker', pl: 'Product Library', tasks: 'Calgas Tasks', caphub: 'CapHub' };
+  let C = null, pal = null, list = [], idx = 0, others = {}, lastFocus = null;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const svg = (d, w) => '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const GLOBE = svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>', 34);
+  const I = {
+    find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>', page: '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>', go: '<path d="M5 12h13"/><path d="m13 6 6 6-6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', batch: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>', order: '<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/>',
+    truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', box: '<path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.9.7 3 2.4 3 5.2"/>', slip: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    trace: '<path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M8 8v8M12 8v8M16 8v8"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', caret: '<path d="m7 10 5 5 5-5"/>', tick: '<path d="m5 12 5 5L20 7"/>'
+  };
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const KEY = mac ? '⌘ K' : 'Ctrl K';
+
+  /* ---------- the apps, from the app's own name ---------- */
+  function switcher() {
+    const brand = document.querySelector(C.brand); if (!brand || brand._cn) return; brand._cn = 1;
+    brand.classList.add('cn-brand'); brand.setAttribute('role', 'button'); brand.tabIndex = 0; brand.setAttribute('aria-haspopup', 'menu'); brand.setAttribute('aria-expanded', 'false'); brand.title = 'Switch app';
+    const car = document.createElement('span'); car.className = 'cn-caret'; car.innerHTML = svg(I.caret, 16); brand.appendChild(car);
+    let pop = null;
+    const close = () => { if (pop) { pop.remove(); pop = null; brand.setAttribute('aria-expanded', 'false'); } };
+    const open = () => {
+      if (pop) { close(); return; }
+      pop = document.createElement('div'); pop.className = 'cn-apps'; pop.setAttribute('role', 'menu');
+      pop.innerHTML = '<div class="cn-apps-h">CALGAS apps</div>' + CalgasApps.list().map((a) => {
+        const here = a.id === C.appId;
+        return '<a role="menuitem" class="cn-app' + (here ? ' is-here' : '') + '" href="' + (here ? '#' : esc(a.url)) + '"' + (/github\.io/.test(a.url) ? '' : ' target="_blank" rel="noopener"') + '><span class="cn-app-i" style="background:' + esc(a.color) + '">' +
+          (a.img ? '<img src="' + esc(a.img) + '" alt="" width="34" height="34" onerror="this.replaceWith(CalgasNav.globe())">' : GLOBE) + '</span><span class="cn-app-t"><b>' + esc(a.name) + '</b><small>' + esc(here ? 'You are here' : a.category || '') + '</small></span>' + (here ? svg(I.tick, 16) : '') + '</a>';
+      }).join('');
+      document.body.appendChild(pop);
+      const r = brand.getBoundingClientRect(); pop.style.left = Math.max(8, r.left + 8) + 'px'; pop.style.top = Math.round(r.bottom + 6) + 'px';
+      pop.style.maxHeight = (window.innerHeight - r.bottom - 20) + 'px';
+      brand.setAttribute('aria-expanded', 'true');
+      pop.addEventListener('click', (e) => { const a = e.target.closest('.cn-app'); if (a && a.classList.contains('is-here')) e.preventDefault(); if (a) close(); });
+    };
+    brand.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+    brand.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); if (pop) { const f = pop.querySelector('.cn-app:not(.is-here)'); if (f) f.focus(); } } });
+    document.addEventListener('click', (e) => { if (pop && !pop.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!pop) return;
+      if (e.key === 'Escape') { close(); brand.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const all = Array.from(pop.querySelectorAll('.cn-app')), i = all.indexOf(document.activeElement); all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1) + all.length) % all.length].focus(); }
+    });
+  }
+
+  /* ---------- what can be found ---------- */
+  const norm = (s) => String(s == null ? '' : s).toUpperCase().replace(/[×*]/g, 'X').replace(/[^A-Z0-9.]+/g, '');
+  const rec = (app, icon, title, sub, tag, hash, more) => ({ app, icon, title: String(title || ''), sub: String(sub || ''), tag, hash, more: more || '' });
+  // One app's records from its parts (the same shape on the device and in the app itself).
+  function products(P) {
+    const by = {}, open = {}, names = {};
+    (P.fg || []).forEach((f) => { names[f.code] = f.name; });
+    (P.orders || []).forEach((o) => { open[o.Order_No] = !/^(Completed|Cancelled|Closed)$/.test(o.Status); });
+    (P.lines || []).forEach((l) => { if (!l.FG_Code || l.Status === 'Cancelled') return; const p = by[l.FG_Code] || (by[l.FG_Code] = { code: l.FG_Code, name: l.Product_Name || names[l.FG_Code] || '', o: {} }); p.o[l.Order_No] = 1; });
+    return Object.keys(by).map((c) => { const n = Object.keys(by[c].o), k = n.filter((x) => open[x]).length; return rec('od', 'box', c, [by[c].name, n.length + (n.length === 1 ? ' order' : ' orders') + (k ? ', ' + k + ' open' : '')].filter(Boolean).join(' · '), 'Product', '#/orders?product=' + encodeURIComponent(c)); });
+  }
+  const READ = {
+    bct: (P) => (P.batches || []).filter((b) => b.Status !== 'Void').map((b) => rec('bct', 'batch', b.Batch_No, [b.Product_Name || b.Part_Code, b.Customer_Name, b.Status === 'Done' ? 'completed' : ''].filter(Boolean).join(' · '), 'Batch', '#/batch/' + encodeURIComponent(b.Batch_No), b.Part_Code)).reverse(),
+    od: (P) => (P.orders || []).map((o) => rec('od', 'order', o.Order_No, [o.Customer_Name, o.Customer_PO && 'PO ' + o.Customer_PO, o.Status !== 'Open' && String(o.Status).toLowerCase()].filter(Boolean).join(' · '), 'Order', '#/order/' + encodeURIComponent(o.Order_No))).reverse()
+      .concat((P.dispatches || []).map((d) => rec('od', 'truck', d.Dispatch_No, [d.Customer_Name, d.Invoice_No, d.Vehicle_No, d.LR_No].filter(Boolean).join(' · '), 'Dispatch', '#/dispatch/' + encodeURIComponent(d.Dispatch_No))).reverse(),
+        (P.customers || []).map((c) => rec('od', 'people', c.Name, [c.Bill_City, c.GSTIN].filter(Boolean).join(' · '), 'Customer', '#/customers'))
+        // A product: every order that has it.
+        , products(P)),
+    stock: (P) => [['fgMaster', 'FG', 'fg'], ['rmMaster', 'RM', 'rm'], ['tradeMaster', 'Trade', 'trade'],
+        ['rdMaster', 'R&D', 'rd'], ['elecMaster', 'Electrical', 'elec'], ['maintMaster', 'Maintenance', 'maint'], ['hrMaster', 'HR & Canteen', 'hr']].reduce((a, k) => a.concat((P[k[0]] || []).filter((r) => !/^(false|no|0)$/i.test(String(r.Active))).map((r) => {
+      const code = r[k[1] + '_Code'] || r.Trade_Code || r.Item_Code || r.Code; return code ? rec('stock', 'box', code, r[k[1] + '_Name'] || r.Trade_Name || r.Item_Name || '', k[1] + ' item', '#item=' + k[2] + ':' + encodeURIComponent(code)) : null; }).filter(Boolean)), [])
+      .concat(((P.indents && P.indents.indents) || []).map((i) => rec('stock', 'slip', i.Indent_No, [i.Department, i.Batch_No, i.Status].filter(Boolean).join(' · '), 'Indent', '#notif=' + encodeURIComponent('indent:' + i.Indent_No))).reverse())
+  };
+  function prep(l) { l.forEach((x) => { if (x.k === undefined) { x.t = norm(x.title); x.k = x.t + ' ' + norm(x.sub) + ' ' + norm(x.more); } }); return l; }
+  async function readOthers() {
+    const u = String(C.user() || '').toLowerCase(); if (!u || C.alone) return;
+    for (const app of Object.keys(READ)) {
+      if (app === C.app) continue;
+      try { const kept = await CalgasSync.get('data:' + app + ':' + u); if (kept && kept.parts) others[app] = prep(READ[app](kept.parts)); } catch (e) {}
+    }
+    if (pal) draw();
+  }
+  function found(l, q, words, n) {
+    const out = [];
+    for (const x of l) {
+      let s = 0;
+      if (x.t === q) s = 100; else if (x.t.indexOf(q) === 0) s = 80; else if (x.t.indexOf(q) > -1) s = 60; else if (words.every((w) => x.k.indexOf(w) > -1)) s = 40; else continue;
+      out.push([s, x]);
+    }
+    return out.sort((a, b) => b[0] - a[0]).slice(0, n).map((y) => y[1]);
+  }
+  // An app that gives its own records keeps its own recent list: the other
+  // apps' pages don't know where to open them.
+  const RECENT = () => 'calgas_recent:' + (C.records ? C.app + ':' : '') + String(C.user() || '').toLowerCase();
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT()) || '[]'); } catch (e) { return []; } };
+  function remember(x) { if (!x.hash) return; try { localStorage.setItem(RECENT(), JSON.stringify([{ app: x.app, icon: x.icon, title: x.title, sub: x.sub, tag: x.tag, hash: x.hash }].concat(recent().filter((r) => !(r.app === x.app && r.hash === x.hash))).slice(0, 7))); } catch (e) {} }
+
+  /* ---------- the search box ---------- */
+  function groups(raw) {
+    const q = norm(raw), words = String(raw).split(/\s+/).map(norm).filter(Boolean);
+    const pages = C.pages().map((p) => Object.assign({ icon: 'page', kind: 'page' }, p)), acts = C.actions().map((a) => Object.assign({ icon: 'plus', kind: 'act' }, a));
+    if (!q) return [['Recent', recent().map((r) => Object.assign({}, r, { icon: r.icon || 'clock' }))], ['Do', acts], ['Go to', pages]].filter((g) => g[1].length);
+    const own = found(prep(C.records ? C.records() : READ[C.app](C.parts() || {})), q, words, 7), out = [];
+    prep(pages); prep(acts);
+    const a = found(acts, q, words, 4), p = found(pages, q, words, 5);
+    const own1 = C.app === 'od' && ((C.parts() || {}).batches || []).some((b) => norm(b.Batch_No) === q);
+    const serial = own1 || (/^[A-Z]{1,4}\d{3,}$/.test(q) && !/^CM/.test(q)) ? [rec('od', 'trace', 'Trace ' + q, own1 ? 'Its order, stores receipt and dispatch' : 'Which batch, order and dispatch this serial number is in', 'Trace', '#/trace?' + encodeURIComponent(q))] : [];
+    if (own.length) out.push([NAMES[C.app], own]);
+    Object.keys(READ).forEach((k) => { if (k !== C.app && others[k]) { const r = found(others[k], q, words, 5); if (r.length) out.push([NAMES[k], r]); } });
+    if (a.length) out.push(['Do', a]); if (p.length) out.push(['Go to', p]); if (serial.length) out.push([own1 ? 'Trace' : 'Serial number', serial]);
+    // A page or action named outright comes first.
+    const top = (a.concat(p)).some((x) => x.t.indexOf(q) === 0) && !own.some((x) => x.t.indexOf(q) === 0);
+    return top ? out.filter((g) => g[0] === 'Do' || g[0] === 'Go to').concat(out.filter((g) => g[0] !== 'Do' && g[0] !== 'Go to')) : out;
+  }
+  const HINT = () => C.hint || 'Try a batch or order number, a part code, or a customer’s name.';
+  function draw() {
+    const box = pal.querySelector('.cn-list'), raw = pal.querySelector('input').value, gs = groups(raw);
+    list = []; gs.forEach((g) => g[1].forEach((x) => list.push(x))); idx = Math.min(idx, Math.max(0, list.length - 1));
+    let n = -1;
+    box.innerHTML = list.length ? gs.map((g) => '<div class="cn-g">' + esc(g[0]) + '</div>' + g[1].map((x) => { n++; return '<div class="cn-it' + (n === idx ? ' on' : '') + '" role="option" id="cnIt' + n + '" data-i="' + n + '" aria-selected="' + (n === idx) + '"><span class="cn-ic">' + svg(I[x.icon] || I.page) + '</span><span class="cn-tx"><b>' + esc(x.title) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
+      (x.tag ? '<em>' + esc(x.tag) + '</em>' : '') + '</div>'; }).join('')).join('')
+      : '<div class="cn-none"><b>Nothing matches “' + esc(raw.trim()) + '”</b><span>' + esc(HINT()) + '</span></div>';
+    pal.querySelector('input').setAttribute('aria-activedescendant', list.length ? 'cnIt' + idx : '');
+  }
+  function move(d) { if (!list.length) return; idx = (idx + d + list.length) % list.length; pal.querySelectorAll('.cn-it').forEach((el, i) => { el.classList.toggle('on', i === idx); el.setAttribute('aria-selected', i === idx); if (i === idx) el.scrollIntoView({ block: 'nearest' }); }); pal.querySelector('input').setAttribute('aria-activedescendant', 'cnIt' + idx); }
+  function pick(i, newTab) {
+    const x = list[i]; if (!x) return;
+    close(true); if (x.kind !== 'act') remember(Object.assign({ app: C.app }, x));
+    if (x.run) { x.run(); return; }
+    const app = x.app || C.app, url = SITE[app] + x.hash;
+    if (newTab) { window.open(url, '_blank', 'noopener'); return; }
+    if (app !== C.app) { location.href = url; return; }
+    C.go(x.hash);
+  }
+  function open(start) {
+    if (pal) return; if (C.blocked && C.blocked()) return;
+    lastFocus = document.activeElement; idx = 0;
+    pal = document.createElement('div'); pal.className = 'cn-pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true'); pal.setAttribute('aria-label', 'Search');
+    pal.innerHTML = '<div class="cn-box"><div class="cn-in">' + svg(I.find, 20) + '<input type="text" id="cnInput" role="combobox" aria-expanded="true" aria-controls="cnList" autocomplete="off" spellcheck="false" placeholder="' + esc(C.placeholder) + '" aria-label="Search"><kbd>Esc</kbd></div><div class="cn-list" id="cnList" role="listbox"></div>' +
+      '<div class="cn-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>' + (mac ? '⌘' : 'Ctrl') + '</kbd><kbd>Enter</kbd> new tab</span></div></div>';
+    document.body.appendChild(pal);
+    const inp = pal.querySelector('input'); inp.value = start || '';
+    inp.addEventListener('input', () => { idx = 0; draw(); });
+    pal.addEventListener('mousedown', (e) => { if (e.target === pal) close(); });
+    pal.addEventListener('mousemove', (e) => { const it = e.target.closest('.cn-it'); if (it && Number(it.dataset.i) !== idx) { idx = Number(it.dataset.i); pal.querySelectorAll('.cn-it').forEach((el, i) => el.classList.toggle('on', i === idx)); } });
+    pal.addEventListener('click', (e) => { const it = e.target.closest('.cn-it'); if (it) pick(Number(it.dataset.i), e.ctrlKey || e.metaKey); });
+    pal.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(idx, e.ctrlKey || e.metaKey); } else if (e.key === 'Tab') e.preventDefault();
+    });
+    draw(); inp.focus(); readOthers();
+  }
+  function close(quiet) { if (!pal) return; pal.remove(); pal = null; if (!quiet && lastFocus && lastFocus.isConnected) try { lastFocus.focus(); } catch (e) {} }
+  function button() {
+    const host = C.searchHost && document.querySelector(C.searchHost); if (!host || document.getElementById('cnSearch')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'cnSearch'; b.className = 'cn-search'; b.setAttribute('aria-label', 'Search or jump to'); b.setAttribute('aria-keyshortcuts', 'Control+K');
+    b.innerHTML = svg(I.find) + '<span>' + esc(C.placeholder) + '</span><kbd>' + KEY + '</kbd>';
+    b.addEventListener('click', () => open());
+    if (C.before) host.insertBefore(b, host.querySelector(C.before)); else host.prepend(b);
+  }
+  // app, appId (in the CALGAS Apps list), brand, searchHost, before, placeholder,
+  // user(), parts(), pages(), actions(), go(hash), blocked()
+  function init(cfg) {
+    C = Object.assign({ pages: () => [], actions: () => [], parts: () => ({}), placeholder: 'Search or jump to' }, cfg);
+    document.body.classList.add('has-cn');
+    switcher(); button();
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); if (pal) close(); else open(); return; }
+      if (e.key === '/' && !pal && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable) { e.preventDefault(); open(); }
+    });
+  }
+  const globe = () => { const d = document.createElement('span'); d.innerHTML = GLOBE; return d.firstChild; };
+  return { init, open, globe, close: () => close() };
+})();
+
 'use strict';
 /* =========================================================================
    CALGAS TASKS — web app 3.0
@@ -1921,7 +2438,7 @@ const CalgasShell = (function () {
    Card Tracker and Orders & Dispatch share.
    ========================================================================= */
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtJ6kKudl6udM_keLawIVC_OgkD7_PAgSoRfJnkBsxaSPhylsw_LSe11hKGOt-D82V/exec';
 const APP_URL = 'https://calgas.github.io/Tasks/';
 const SESSION_KEY = 'tasks_session';
@@ -2612,21 +3129,12 @@ const afterRender = {};
 // About: install the app, or clear its data on this device (shared/calgas-shell.js).
 afterRender.about = () => CalgasShell.bindAbout($('#content'));
 
-/* ---------- search (top bar) ---------- */
-function searchMatches(q) {
-  q = q.trim().toLowerCase();
-  if (!q) return [];
-  return S.D.tasks.filter(t => [t.TaskID, t.Subject, t.Description, t.RaisedByName, namesText(t.ResponsiblePerson), namesText(t.MonitoringPerson)].join(' ').toLowerCase().indexOf(q) > -1)
-    .sort((a, b) => (isActive(a) === isActive(b) ? String(b.TaskID).localeCompare(String(a.TaskID)) : isActive(a) ? -1 : 1)).slice(0, 12);
-}
-function renderSearch() {
-  const q = $('#searchInput').value, pop = $('#searchPop');
-  if (!q.trim()) { pop.classList.add('hidden'); return; }
-  const list = searchMatches(q);
-  pop.innerHTML = list.length ? list.map((t, i) => `<button data-t="${esc(t.TaskID)}" class="${i === 0 ? 'sel' : ''}"><span style="flex:1;min-width:0"><span class="tid">${esc(t.TaskID)}</span> <b>${esc(t.Subject)}</b>
-      <small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(namesText(t.ResponsiblePerson))}</small></span>${statusBadge(t.Status)}</button>`).join('')
-    : '<div class="empty" style="padding:16px">No task matches.</div>';
-  pop.classList.remove('hidden');
+/* ---------- search (shared/calgas-nav.js) ---------- */
+// Active tasks first, newest first. Only what this person's own list holds.
+function searchRecords() {
+  return S.D.tasks.slice().sort((a, b) => (isActive(a) === isActive(b) ? String(b.TaskID).localeCompare(String(a.TaskID)) : isActive(a) ? -1 : 1))
+    .map(t => ({ app: 'tasks', icon: 'slip', title: t.TaskID + ' · ' + t.Subject, sub: namesText(t.ResponsiblePerson), tag: t.Status, hash: '#/task/' + encodeURIComponent(t.TaskID),
+      more: [t.Description, t.RaisedByName, namesText(t.MonitoringPerson)].join(' ') }));
 }
 
 /* ---------- start ---------- */
@@ -2691,16 +3199,7 @@ function wire() {
   $('#refreshBtn').addEventListener('click', () => refresh(false));
   $('#backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else go('#/tasks/active'); });
   $('#newTaskBtn').addEventListener('click', () => openTaskForm());
-  const si = $('#searchInput');
-  si.addEventListener('input', debounce(renderSearch, 80));
-  si.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const first = $('#searchPop button'); if (first) { go('#/task/' + first.dataset.t); si.value = ''; renderSearch(); si.blur(); } }
-    if (e.key === 'Escape') { si.value = ''; renderSearch(); si.blur(); }
-  });
-  $('#searchPop').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { go('#/task/' + b.dataset.t); si.value = ''; renderSearch(); } });
-  document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) $('#searchPop').classList.add('hidden'); });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); si.focus(); }
     if (e.key === 'Escape') { const l = topLayer(); if (l && !(l._isForm && l._isForm())) { if (l._close) l._close(); else l.remove(); } }
   });
   window.addEventListener('hashchange', render);
@@ -3885,6 +4384,12 @@ ACT['save-pw'] = async (el) => {
   wire();
   // Sidebar sections that fold, Collapse, and About's install / clear-data (shared/calgas-shell.js).
   CalgasShell.init({ key: 'tasks_', name: 'Calgas Tasks', toast: (m, bad) => toast(m, bad ? true : 'ok'), storeKeys: ['tasks_'], caches: ['calgastasks-shell-', 'calgas-tasks-push'] });
+  // The app switcher and search (shared/calgas-nav.js). Tasks has its own
+  // sign-in, so it looks only in its own tasks.
+  CalgasNav.init({ app: 'tasks', appId: 'tasks', alone: true, brand: '.rail .brand', searchHost: '#searchBox', placeholder: 'Search or jump to', hint: 'Try a task number, words from the task, or a person’s name.',
+    user: () => S.session && S.session.username, records: searchRecords, go, blocked: () => !S.D || layers().length > 0,
+    pages: () => [['Overview', '#/overview'], ['Active tasks', '#/tasks/active'], ['My tasks', '#/tasks/mine'], isAdmin() && ['Team & Access', '#/team'], ['Profile & points', '#/profile'], ['Apps', '#/apps'], ['Feedback', '#/feedback'], ['About', '#/about']].filter(Boolean).map(p => ({ title: p[0], hash: p[1], sub: '' })),
+    actions: () => [{ title: 'New task', run: () => openTaskForm() }, { title: 'Refresh', icon: 'clock', run: () => refresh(false) }] });
   // Install and update prompts (shared/app-prompts.js); they register the service worker too.
   AppPrompts.init({
     name: 'Calgas Tasks', key: 'tasks_ap_', version: APP_VERSION,
