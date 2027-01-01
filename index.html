@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="app-version" content="3.3.1">
+<meta name="app-version" content="3.3.2">
 <meta name="theme-color" content="#15181d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1898,6 +1898,33 @@ const CalgasSync = (function () {
   return { create, outbox, get, set, del, clear, tell, hear };
 })();
 
+// The serial number of a capacitor (1 Jan 2027): CHD2544J278BA0001 for CMCHD25K440J278M.
+//   CHD  the part code without CM · 25 the rating without K or M · 44 the voltage's first two digits
+//   J278 the can, where the code has one · B the year (A 2026, B 2027 …) · A the month (A January …)
+//   0001 the running number. The customer isn't in it, so customers of one product share the run.
+// The decimal point of a rating stays: 2.5 and 25 kVAr would get the same numbers without it.
+// batch-card-tracker/Code.gs holds the same rule (serialCode_); test_serial_rule.js compares them.
+var CalgasSerial = (function () {
+  function code(partCode) {
+    var c = String(partCode == null ? '' : partCode).toUpperCase().replace(/\s+/g, '');
+    var m = c.match(/^CM(?!PL)([A-Z]+)(\d+(?:\.\d+)?(?:[X+]\d+(?:\.\d+)?)*)(?:MFD|[A-Z])(\d[\d.]*)(?:DC|AC)?(.*)$/);
+    if (!m) return '';
+    // A reactor's detuning stands before its voltage: 5.67400, 14400.
+    var v = m[3].replace(/^\d\.\d+?(?=\d{3}$)/, '');
+    if (/DR$/.test(m[1])) v = v.replace(/^14(?=\d{3}$)/, '');
+    if (!/^\d{2,}/.test(v)) return '';
+    var can = m[1].charAt(0) === 'B' ? null : m[4].match(/^[A-Z]{1,2}\d{2,4}/);
+    return m[1] + m[2] + v.slice(0, 2) + (can ? can[0] : '');
+  }
+  // 'BA' for 2027-01-… ; '' before 2026.
+  function ym(ymd) {
+    var m = String(ymd || '').match(/^(\d{4})-(\d\d)/), y = m ? +m[1] - 2026 : -1;
+    return m && y >= 0 && y < 26 && +m[2] >= 1 && +m[2] <= 12 ? String.fromCharCode(65 + y) + String.fromCharCode(64 + +m[2]) : '';
+  }
+  function looks(q) { return /^[A-Z]{1,4}\d{3,}$/.test(q) && !/^CM/.test(q) || /^[A-Z]{2,5}\d[A-Z0-9.+]*[A-Z][A-L]\d{4,}$/.test(q) && !/^CM(?!R\d)/.test(q); }
+  return { code: code, ym: ym, looks: looks };
+})();
+
 /* =========================================================================
    CALGAS SHELL — the parts every CALGAS app shares (source:
    apps-backend/shared/calgas-shell.js; Stock Management carries a copy
@@ -2357,7 +2384,8 @@ const CalgasNav = (function () {
     prep(pages); prep(acts);
     const a = found(acts, q, words, 4), p = found(pages, q, words, 5);
     const own1 = C.app === 'od' && ((C.parts() || {}).batches || []).some((b) => norm(b.Batch_No) === q);
-    const serial = own1 || (/^[A-Z]{1,4}\d{3,}$/.test(q) && !/^CM/.test(q)) ? [rec('od', 'trace', 'Trace ' + q, own1 ? 'Its order, stores receipt and dispatch' : 'Which batch, order and dispatch this serial number is in', 'Trace', '#/trace?' + encodeURIComponent(q))] : [];
+    const rawU = String(raw).toUpperCase().replace(/\s+/g, '');
+    const serial = own1 || CalgasSerial.looks(rawU) ? [rec('od', 'trace', 'Trace ' + q, own1 ? 'Its order, stores receipt and dispatch' : 'Which batch, order and dispatch this serial number is in', 'Trace', '#/trace?' + encodeURIComponent(own1 ? q : rawU))] : [];
     if (own.length) out.push([NAMES[C.app], own]);
     Object.keys(READ).forEach((k) => { if (k !== C.app && others[k]) { const r = found(others[k], q, words, 5); if (r.length) out.push([NAMES[k], r]); } });
     if (a.length) out.push(['Do', a]); if (p.length) out.push(['Go to', p]); if (serial.length) out.push([own1 ? 'Trace' : 'Serial number', serial]);
@@ -2438,7 +2466,7 @@ const CalgasNav = (function () {
    Card Tracker and Orders & Dispatch share.
    ========================================================================= */
 
-const APP_VERSION = '3.3.1';
+const APP_VERSION = '3.3.2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtJ6kKudl6udM_keLawIVC_OgkD7_PAgSoRfJnkBsxaSPhylsw_LSe11hKGOt-D82V/exec';
 const APP_URL = 'https://calgas.github.io/Tasks/';
 const SESSION_KEY = 'tasks_session';
